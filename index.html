@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Snap Chase</title>
+
+<style>
+  body {
+    background: #0f0f0f;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    padding: 24px 16px;
+  }
+  
+  .topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+	.logo {
+	  width: 44px;
+	  height: 44px;
+	  border-radius: 16px;
+	  background: url("https://deyeskay.github.io/hub/sk-download.svg") center / cover no-repeat;
+	  box-shadow:
+		0 6px 10px rgba(0,0,0,0.10),
+		0 10px 22px rgba(0,0,0,0.18);
+	  border: 2px solid rgba(255,255,255,0.75);
+	}
+
+	.app-title {
+	  font-size: 18px;
+	  font-weight: 700;
+	  color: #fff;
+	}
+
+.help-icon {
+  font-size: 22px;
+  cursor: pointer;
+  user-select: none;
+}
+
+  .container {
+    max-width: 420px;
+    margin: auto;
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .step-text {
+    font-size: 14px;
+    color: #aaa;
+    text-align: center;
+  }
+
+  .btn {
+    padding: 14px;
+    font-size: 15px;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .camera-btn {
+    margin-top: 10px;
+    background: #1e90ff;
+  }
+
+  .timer-btn {
+    background: #28a745;
+    flex: 1;
+  }
+
+  .restart-btn {
+    background: #ff9800;
+    width: 100%;
+  }
+
+  .timer-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  select {
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    border: none;
+    font-size: 15px;
+  }
+
+  .disabled {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .timer {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+  }
+
+  .photo-card {
+    margin-top: 20px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #1a1a1a;
+  }
+
+  .photo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+
+  .photo-label {
+    color: #1e90ff;
+    font-weight: bold;
+  }
+
+  .remaining-time {
+    margin-left: 8px;
+    font-weight: normal;
+    color: #bbb;
+  }
+
+  .timestamp {
+    color: #bbb;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .late {
+    color: #ff4d4d !important;
+    font-weight: bold;
+  }
+
+  .disqualified {
+    background: #ff4d4d;
+    color: #000;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+
+  img {
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 6px;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  input[type="file"] {
+    display: none;
+  }
+  
+  
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+}
+.modal.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: #1a1a1a;
+  padding: 20px;
+  border-radius: 14px;
+  max-width: 340px;
+  width: 90%;
+  color: #fff;
+}
+
+.modal-content h3 {
+  margin-top: 0;
+  text-align: center;
+}
+
+.modal-content ul {
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.close-btn {
+  background: #1e90ff;
+  width: 100%;
+  margin-top: 12px;
+}
+
+</style>
+</head>
+
+<body>
+
+  <!-- Start Screen Top Bar -->
+  <div class="topbar">
+  <div class="brand">
+    <div class="logo"></div>
+    <div class="app-title">Snap Chase</div>
+  </div>
+
+  <div style="display:flex; gap:10px;"> 
+  <div class="help-icon" onclick="openHelp()">💡</div>
+</div>
+
+</div>
+
+<div class="container">
+  <h2>📸 Spot it. Chase it. Snap it.</h2>
+
+  <div class="flow">
+
+    <div id="stepText" class="step-text">
+      Start timer to capture first photo
+    </div>
+
+    
+  <!-- PHOTOS -->
+  <div id="photoContainer"></div>
+
+    <!-- STEP 0 TIMER -->
+    <div id="firstTimerControls" class="timer-row">
+      <select id="firstTimerSelect">
+        <option value="60">1 min</option>
+        <option value="120" selected>2 min</option>
+        <option value="180">3 min</option>
+      </select>
+      <button id="startFirstTimerBtn" class="btn timer-btn">▶️ Start</button>
+    </div>
+ 
+    <!-- STEP 2 TIMER -->
+    <div id="secondTimerControls" class="timer-row hidden">
+      <select id="secondTimerSelect">
+        <option value="30">30 sec</option>
+        <option value="60">1 min</option>
+        <option value="180" selected>3 min</option>
+      </select>
+      <button id="startSecondTimerBtn" class="btn timer-btn">▶️ Start</button>
+    </div>
+
+    <!-- MAIN TIMER -->
+    <div id="timerDisplay" class="timer hidden"></div>
+
+    <!-- RESTART -->
+    <button id="restartBtn" class="btn restart-btn hidden">🔁 Restart</button>
+
+  </div>
+
+
+</div>
+
+<div class="container"><div class="flow">
+  <!-- CAMERA -->
+    <label id="cameraLabel" class="btn camera-btn disabled">
+      Open Camera
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" />
+    </label>
+</div></div>
+
+ 
+<!-- HELP MODAL -->
+<div id="helpModal" class="modal hidden">
+  <div class="modal-content">
+	<h3>How to Play</h3>
+
+	<p><strong>Player 1 – Challenger</strong></p>
+	<ul>
+	  <li>Start the timer</li>
+	  <li>Capture a photo of any object or place in the area</li>
+	  <li>Choose a tricky angle or close-up</li>
+	</ul>
+
+	<p><strong>Player 2 – Hunter</strong></p>
+	<ul>
+	  <li>Study Player 1’s photo carefully</li>
+	  <li>Find the same object or location</li>
+	  <li>Match the angle and framing</li>
+	  <li>Capture the photo before time runs out</li>
+	</ul>
+
+	<p><strong>Rules</strong></p>
+	<ul>
+	  <li>Only one photo per player</li>
+	  <li>Late photo = Disqualified</li>
+	  <li>Closest match wins</li>
+	</ul>
+
+	<button class="btn close-btn" onclick="closeHelp()">Close</button>
+
+  </div>
+</div>
+
+
+<script>
+function openHelp() {
+  document.getElementById("helpModal").classList.remove("hidden");
+}
+
+function closeHelp() {
+  document.getElementById("helpModal").classList.add("hidden");
+}
+
+
+  const cameraLabel = document.getElementById("cameraLabel");
+  const cameraInput = document.getElementById("cameraInput");
+  const timerDisplay = document.getElementById("timerDisplay");
+  const restartBtn = document.getElementById("restartBtn");
+  const stepText = document.getElementById("stepText");
+  const photoContainer = document.getElementById("photoContainer");
+
+  const firstTimerControls = document.getElementById("firstTimerControls");
+  const firstTimerSelect = document.getElementById("firstTimerSelect");
+  const startFirstTimerBtn = document.getElementById("startFirstTimerBtn");
+
+  const secondTimerControls = document.getElementById("secondTimerControls");
+  const secondTimerSelect = document.getElementById("secondTimerSelect");
+  const startSecondTimerBtn = document.getElementById("startSecondTimerBtn");
+
+  let captureCount = 0;
+  let timeLeft = 0;
+  let timerInterval;
+  let timerExpired = false;
+
+  function formatRemainingTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `⏳ ${m}:${s.toString().padStart(2, "0")}`;
+  }
+
+  function startTimer(seconds) {
+    clearInterval(timerInterval);
+    timerExpired = false;
+    timeLeft = seconds;
+    timerDisplay.classList.remove("hidden");
+
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      timerDisplay.textContent = formatRemainingTime(timeLeft);
+
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        timerExpired = true;
+        timerDisplay.textContent = "⏱ Time Up!";
+        cameraLabel.classList.add("hidden");
+        restartBtn.classList.remove("hidden");
+      }
+    }, 1000);
+  }
+
+  startFirstTimerBtn.onclick = () => {
+    startTimer(+firstTimerSelect.value);
+    cameraLabel.classList.remove("disabled");
+    firstTimerControls.classList.add("hidden"); // ✅ HIDE ROW
+    stepText.textContent = "Step 1: Capture first photo";
+  };
+
+
+  startSecondTimerBtn.onclick = () => {
+    startTimer(+secondTimerSelect.value);
+    cameraLabel.classList.remove("disabled");
+    secondTimerControls.classList.add("hidden"); // ✅ HIDE ROW
+    stepText.textContent = "Step 2: Capture second photo";
+  };
+
+
+  cameraInput.onchange = () => {
+    const file = cameraInput.files[0];
+    if (!file) return;
+
+    captureCount++;
+    cameraLabel.classList.add("disabled");
+
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true
+    });
+
+    const card = document.createElement("div");
+    card.className = "photo-card";
+
+    const header = document.createElement("div");
+    header.className = "photo-header";
+
+    const label = document.createElement("div");
+    label.className = "photo-label";
+    label.textContent = captureCount === 1 ? "1st Photo" : "2nd Photo";
+
+    const remaining = document.createElement("span");
+    remaining.className = "remaining-time";
+    remaining.textContent = formatRemainingTime(timeLeft);
+    label.appendChild(remaining);
+
+    const timestamp = document.createElement("div");
+    timestamp.className = "timestamp";
+    timestamp.textContent = timeStr;
+
+    if (timerExpired) {
+      remaining.classList.add("late");
+      timestamp.classList.add("late");
+
+      const dq = document.createElement("span");
+      dq.className = "disqualified";
+      dq.textContent = "DISQUALIFIED";
+      timestamp.appendChild(dq);
+    }
+
+    header.append(label, timestamp);
+
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(file);
+
+    card.append(header, img);
+    photoContainer.appendChild(card);
+
+    clearInterval(timerInterval);
+    timerDisplay.classList.add("hidden");
+
+    if (captureCount === 1) {
+      firstTimerControls.classList.add("hidden");
+      secondTimerControls.classList.remove("hidden");
+      stepText.textContent = "Step 2: Start timer and capture second photo";
+    }
+
+    if (captureCount === 2) {
+    cameraLabel.classList.add("hidden");
+    restartBtn.classList.remove("hidden"); // SHOW RESTART
+  }
+
+    cameraInput.value = "";
+  };
+
+  restartBtn.onclick = () => location.reload();
+</script>
+
+</body>
+</html>
